@@ -35,6 +35,11 @@ async function assertEqualsToModel(layer: any, layerModel: MapContextLayer) {
   }
 }
 
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.clearAllMocks();
+});
+
 describe("applyContextDiffToMap", () => {
   let context: MapContext;
   let diff: MapContextDiff;
@@ -338,6 +343,7 @@ describe("applyContextDiffToMap", () => {
           },
         });
         await getMapUpdatesPromise(map);
+        await vi.runAllTimersAsync();
 
         const [geojson, wfs, compatible] = map.getLayers().getArray();
         expect(geojson).not.toBe(previousGeojson);
@@ -368,6 +374,7 @@ describe("applyContextDiffToMap", () => {
           },
         });
         await getMapUpdatesPromise(map);
+        await vi.runAllTimersAsync();
 
         const layer = map.getLayers().item(0);
         expect(
@@ -399,6 +406,7 @@ describe("applyContextDiffToMap", () => {
         };
         applyContextDiffToMap(map, diff);
         await getMapUpdatesPromise(map);
+        await vi.runAllTimersAsync();
       });
       it("recreates the view in the new projection", () => {
         const view = map.getView();
@@ -406,7 +414,6 @@ describe("applyContextDiffToMap", () => {
         expect(view.getCenter()).toEqual([0, 0]);
         expect(view.getZoom()).toEqual(0);
       });
-
       it("recreates layers using the correct CRS", async () => {
         const [geojson] = map.getLayers().getArray();
         expect(
@@ -434,6 +441,7 @@ describe("applyContextDiffToMap", () => {
           },
         });
         await getMapUpdatesPromise(map);
+        await vi.runAllTimersAsync();
 
         const layer = map.getLayers().item(0);
         expect(

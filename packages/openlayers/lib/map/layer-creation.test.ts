@@ -277,7 +277,8 @@ describe("createLayer", () => {
         const source = layer.getSource();
         expect(source).toBeInstanceOf(VectorSource);
       });
-      it("add features", () => {
+      it("add features", async () => {
+        await vi.runAllTimersAsync();
         const source = layer.getSource() as VectorSource;
         const features = source.getFeatures();
         const data = (layerModel as MapContextLayerGeojson)
@@ -300,6 +301,7 @@ describe("createLayer", () => {
         layerModel = { ...MAP_CTX_LAYER_GEOJSON_FIXTURE };
         layerModel.data = JSON.stringify(layerModel.data);
         layer = await createLayer(layerModel, "EPSG:3857");
+        await vi.runAllTimersAsync();
       });
       it("create a VectorLayer", () => {
         expect(layer).toBeTruthy();
@@ -369,7 +371,8 @@ describe("createLayer", () => {
         const source = layer.getSource();
         expect(source).toBeInstanceOf(VectorSource);
       });
-      it("fetches the file", () => {
+      it("fetches the file", async () => {
+        await vi.runAllTimersAsync();
         expect(globalThis.fetch).toHaveBeenCalledWith(
           (layerModel as MapContextLayerGeojson).url,
         );
