@@ -80,6 +80,8 @@ vitest.mock("@camptocamp/ogc-client", () => ({
       });
     }
   },
+  useCache: vi.fn((factory: () => unknown) => factory()),
+  sharedFetch: vi.fn(),
 }));
 
 describe("view", () => {

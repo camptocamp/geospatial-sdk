@@ -1,7 +1,6 @@
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
 import { Extent, MapContextLayerGeojson } from "../model/index.js";
 import { extend } from "./coordinates.js";
-import { sharedFetch, useCache } from "@camptocamp/ogc-client";
 
 /**
  * This assumes the geometry is in EPSG:4326
@@ -156,6 +155,7 @@ function ensureFeatureCollection(
 export async function readLayerData(
   layer: MapContextLayerGeojson,
 ): Promise<FeatureCollection<Geometry | null>> {
+  const { useCache, sharedFetch } = await import("@camptocamp/ogc-client");
   if ("data" in layer) {
     if (typeof layer.data === "string") {
       let parsed: unknown;
