@@ -17,6 +17,23 @@ import {
   getLayersFromContextLayer,
   updateLayerProperties,
 } from "../helpers/map.helpers.js";
+import { LayerSpecificationWithSource } from "../maplibre.models.js";
+
+function deleteMaplibreLayersInMap(
+  map: Map,
+  mlLayers: LayerSpecificationWithSource[],
+) {
+  const sourcesToRemove: string[] = [];
+  for (const layer of mlLayers) {
+    if (layer.source && !sourcesToRemove.includes(layer.source)) {
+      sourcesToRemove.push(layer.source);
+    }
+    map.removeLayer(layer.id);
+  }
+  for (const sourceId of sourcesToRemove) {
+    map.removeSource(sourceId);
+  }
+}
 
 /**
  * This will either update the layers in the map or recreate them;
@@ -43,16 +60,7 @@ export async function updateLayerInMap(
   }
 
   const mlLayersToRemove = getLayersAtPosition(map, layerPosition);
-  const sourcesToRemove: string[] = [];
-  for (const layer of mlLayersToRemove) {
-    if (layer.source && !sourcesToRemove.includes(layer.source)) {
-      sourcesToRemove.push(layer.source);
-    }
-    map.removeLayer(layer.id);
-  }
-  for (const sourceId of sourcesToRemove) {
-    map.removeSource(sourceId);
-  }
+  deleteMaplibreLayersInMap(map, mlLayersToRemove);
   const styleDiff = await createLayer(layerModel);
   if (!styleDiff) return;
   const beforeId = getFirstLayerIdAtPosition(map, layerPosition);
@@ -91,11 +99,7 @@ export function applyContextDiffToMap(
             );
             continue;
           }
-          const sourceId = mlLayers[0].source;
-          mlLayers.forEach((layer) => {
-            map.removeLayer(layer.id);
-          });
-          map.removeSource(sourceId);
+          deleteMaplibreLayersInMap(map, mlLayers);
         }
       }
 

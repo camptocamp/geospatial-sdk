@@ -1,4 +1,9 @@
-import type { Map as MapLibreMap, RasterLayerSpecification } from "maplibre-gl";
+import type {
+  CircleLayerSpecification,
+  LineLayerSpecification,
+  Map as MapLibreMap,
+  RasterLayerSpecification,
+} from "maplibre-gl";
 import {
   MapContextDiff,
   MapContextLayer,
@@ -16,6 +21,7 @@ import { applyContextDiffToMap } from "./apply-context-diff.js";
 import { generateLayerHashWithoutUpdatableProps } from "../helpers/map.helpers.js";
 import { getMapUpdatesPromise, resetMapFromContext } from "./create-map.js";
 import { MockInstance } from "vitest";
+import { FillLayerSpecification } from "@maplibre/maplibre-gl-style-spec";
 
 // Helper to create a fresh mock Map instance for each test
 function createMockMap(): MapLibreMap {
@@ -126,7 +132,7 @@ describe("applyContextDiffToMap (mocked Map)", () => {
   it("calls removeLayer and removeSource for layers removed", async () => {
     const context = {
       ...SAMPLE_CONTEXT,
-      layers: [SAMPLE_LAYER2, SAMPLE_LAYER1],
+      layers: [SAMPLE_LAYER2, SAMPLE_LAYER3],
     };
     resetMapFromContext(map, context);
     await getMapUpdatesPromise(map);
@@ -135,20 +141,30 @@ describe("applyContextDiffToMap (mocked Map)", () => {
       layersChanged: [],
       layersRemoved: [
         { layer: SAMPLE_LAYER2, position: 0 },
-        { layer: SAMPLE_LAYER1, position: 1 },
+        { layer: SAMPLE_LAYER3, position: 1 },
       ],
       layersReordered: [],
     };
-    const layer1: RasterLayerSpecification = map.getStyle()
-      .layers[1] as RasterLayerSpecification;
     const layer2: RasterLayerSpecification = map.getStyle()
       .layers[0] as RasterLayerSpecification;
+    const layer3_first: FillLayerSpecification = map.getStyle()
+      .layers[1] as FillLayerSpecification;
+    const layer3_second: LineLayerSpecification = map.getStyle()
+      .layers[1] as LineLayerSpecification;
+    const layer3_third: CircleLayerSpecification = map.getStyle()
+      .layers[1] as CircleLayerSpecification;
     applyContextDiffToMap(map, diff);
     await getMapUpdatesPromise(map);
-    expect(map.removeLayer).toHaveBeenCalledWith(layer1.id);
+
+    expect(map.removeLayer).toHaveBeenCalledTimes(4);
+    expect(map.removeSource).toHaveBeenCalledTimes(2);
+
     expect(map.removeLayer).toHaveBeenCalledWith(layer2.id);
-    expect(map.removeSource).toHaveBeenCalledWith(layer1.source);
+    expect(map.removeLayer).toHaveBeenCalledWith(layer3_first.id);
+    expect(map.removeLayer).toHaveBeenCalledWith(layer3_second.id);
+    expect(map.removeLayer).toHaveBeenCalledWith(layer3_third.id);
     expect(map.removeSource).toHaveBeenCalledWith(layer2.source);
+    expect(map.removeSource).toHaveBeenCalledWith(layer3_first.source);
   });
 
   describe("layer changes", () => {
