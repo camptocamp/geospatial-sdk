@@ -1,3 +1,4 @@
+import { MARINE_REGIONS_PLACE_TYPES } from "./marine-regions.place-types.js";
 import { queryMarineRegions } from "./marine-regions.provider.js";
 
 const BASE_URL =
@@ -154,6 +155,7 @@ describe("queryMarineRegions", () => {
         language: "fr",
         offset: 0,
         count: 20,
+        sortByRelevance: false,
       });
       expect(globalThis.fetch).toHaveBeenCalledWith(
         `${BASE_URL}/hawa/?like=false&fuzzy=true&typeID=70%2C254&language=fr&offset=0&count=20`,
@@ -165,11 +167,56 @@ describe("queryMarineRegions", () => {
         `${BASE_URL}/hawa/?typeID=70`,
       );
     });
+    it("accepts a group of place types", async () => {
+      await queryMarineRegions("hawa", {
+        typeID: MARINE_REGIONS_PLACE_TYPES.eez,
+      });
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        `${BASE_URL}/hawa/?typeID=70`,
+      );
+    });
     it("trims and encodes the input", async () => {
       await queryMarineRegions("  côte d'azur/b?  ");
       expect(globalThis.fetch).toHaveBeenCalledWith(
         `${BASE_URL}/c%C3%B4te%20d'azur%2Fb%3F/`,
       );
+    });
+  });
+
+  describe("sorting", () => {
+    function named(name: string) {
+      return { ...WITH_POINT_ONLY, preferredGazetteerName: name };
+    }
+    beforeEach(() => {
+      // the service returns records in alphabetical order
+      mockFetch(200, [
+        named("Bay of Hawaii"),
+        named("Hawaiian Ridge"),
+        named("Hawaii"),
+      ]);
+    });
+    it("sorts the results by relevance by default", async () => {
+      const results = await queryMarineRegions("hawaii");
+      expect(results.map((result) => result.label)).toEqual([
+        "Hawaii",
+        "Hawaiian Ridge",
+        "Bay of Hawaii",
+      ]);
+    });
+    it("applies count after sorting, without sending it to the service", async () => {
+      const results = await queryMarineRegions("hawaii", { count: 1 });
+      expect(globalThis.fetch).toHaveBeenCalledWith(`${BASE_URL}/hawaii/`);
+      expect(results.map((result) => result.label)).toEqual(["Hawaii"]);
+    });
+    it("keeps the order of the service when sorting is disabled", async () => {
+      const results = await queryMarineRegions("hawaii", {
+        sortByRelevance: false,
+      });
+      expect(results.map((result) => result.label)).toEqual([
+        "Bay of Hawaii",
+        "Hawaiian Ridge",
+        "Hawaii",
+      ]);
     });
   });
 
