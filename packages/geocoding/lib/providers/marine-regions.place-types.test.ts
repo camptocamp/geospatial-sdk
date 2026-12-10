@@ -2,7 +2,7 @@ import { MARINE_REGIONS_PLACE_TYPES } from "./marine-regions.place-types.js";
 
 describe("MARINE_REGIONS_PLACE_TYPES", () => {
   const allIds: number[] = Object.values(MARINE_REGIONS_PLACE_TYPES).flat();
-  //tab of all 144 numbers
+  //tab of all 348 numbers
 
   it("only contains positive integers", () => {
     expect(allIds.every((id) => Number.isInteger(id) && id > 0)).toBe(true);
