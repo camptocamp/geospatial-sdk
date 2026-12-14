@@ -13,7 +13,7 @@ const baseUrl =
  * @property language Only return names recorded in this language (ISO 639-1 code, e.g. "fr"). Default is all languages
  * @property offset Index of the first record to return, used for paging. Default is 0
  * @property count Number of records to return. Default is 100, which is also the maximum
- * @property sortByRelevance Sort the records by how close their name is to the input, instead of keeping the alphabetical order of the service. When enabled, the service is asked for its maximum of 100 records and `count` is applied after sorting. Default is true
+ * @property sortByRelevance Sort the records returned by the service by how close their name is to the input, instead of keeping their alphabetical order. Only the returned records are sorted, so a small `count` can leave out closer matches. Default is true
  */
 
 export interface MarineRegionsOptions {
@@ -68,8 +68,7 @@ function buildUrl(name: string, options: MarineRegionsOptions): string {
   if (options.offset !== undefined) {
     url.searchParams.set("offset", String(options.offset));
   }
-  // when sorting, the service is asked for its default maximum instead
-  if (options.count !== undefined && options.sortByRelevance === false) {
+  if (options.count !== undefined) {
     url.searchParams.set("count", String(options.count));
   }
   return url.toString();
@@ -152,5 +151,5 @@ export async function queryMarineRegions(
   if (options?.sortByRelevance === false) {
     return results;
   }
-  return sortByRelevance(results, name).slice(0, options?.count);
+  return sortByRelevance(results, name);
 }

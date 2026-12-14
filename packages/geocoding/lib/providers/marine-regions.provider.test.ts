@@ -155,7 +155,6 @@ describe("queryMarineRegions", () => {
         language: "fr",
         offset: 0,
         count: 20,
-        sortByRelevance: false,
       });
       expect(globalThis.fetch).toHaveBeenCalledWith(
         `${BASE_URL}/hawa/?like=false&fuzzy=true&typeID=70%2C254&language=fr&offset=0&count=20`,
@@ -203,10 +202,11 @@ describe("queryMarineRegions", () => {
         "Bay of Hawaii",
       ]);
     });
-    it("applies count after sorting, without sending it to the service", async () => {
-      const results = await queryMarineRegions("hawaii", { count: 1 });
-      expect(globalThis.fetch).toHaveBeenCalledWith(`${BASE_URL}/hawaii/`);
-      expect(results.map((result) => result.label)).toEqual(["Hawaii"]);
+    it("still sends count to the service when sorting", async () => {
+      await queryMarineRegions("hawaii", { count: 20 });
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        `${BASE_URL}/hawaii/?count=20`,
+      );
     });
     it("keeps the order of the service when sorting is disabled", async () => {
       const results = await queryMarineRegions("hawaii", {
