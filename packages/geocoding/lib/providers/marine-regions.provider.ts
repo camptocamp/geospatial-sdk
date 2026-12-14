@@ -1,5 +1,7 @@
 import { GeocodingResult } from "../model/index.js";
 import { Geometry } from "geojson";
+import { sortByRelevance } from "../utils/sort-by-relevance.js";
+
 const baseUrl =
   "https://www.marineregions.org/rest/getGazetteerRecordsByName.json";
 
@@ -11,15 +13,17 @@ const baseUrl =
  * @property language Only return names recorded in this language (ISO 639-1 code, e.g. "fr"). Default is all languages
  * @property offset Index of the first record to return, used for paging. Default is 0
  * @property count Number of records to return. Default is 100, which is also the maximum
+ * @property sortByRelevance Sort the records returned by the service by how close their name is to the input, instead of keeping their alphabetical order. Only the returned records are sorted, so a small `count` can leave out closer matches. Default is true
  */
 
 export interface MarineRegionsOptions {
   like?: boolean;
   fuzzy?: boolean;
-  typeID?: number | number[];
+  typeID?: number | readonly number[];
   language?: string;
   offset?: number;
   count?: number;
+  sortByRelevance?: boolean;
 }
 
 //what gazeeter sent to us
@@ -52,9 +56,8 @@ function buildUrl(name: string, options: MarineRegionsOptions): string {
     url.searchParams.set("fuzzy", String(options.fuzzy));
   }
   if (options.typeID !== undefined) {
-    const typeIDs = Array.isArray(options.typeID)
-      ? options.typeID
-      : [options.typeID];
+    const typeIDs =
+      typeof options.typeID === "number" ? [options.typeID] : options.typeID;
     if (typeIDs.length > 0) {
       url.searchParams.set("typeID", typeIDs.join(","));
     }
@@ -144,5 +147,9 @@ export async function queryMarineRegions(
       `Invalid response from Marine Regions API: ${JSON.stringify(records)}`,
     );
   }
-  return (records as MarineRegionsRecord[]).map(toResult);
+  const results = (records as MarineRegionsRecord[]).map(toResult);
+  if (options?.sortByRelevance === false) {
+    return results;
+  }
+  return sortByRelevance(results, name);
 }
