@@ -33,3 +33,4 @@ export {
   readLayerData,
 } from "./geojson.js";
 export { ensureContextCrsReady, ensureDiffCrsReady } from "./crs.js";
+export { parseCoordinatesFromString } from "./parse-coordinates.js";
